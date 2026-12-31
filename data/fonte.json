@@ -1,0 +1,9 @@
+{
+  "projeto": "nome-que-executa",
+  "tipo": "Desktop",
+  "dor": "CVE-2026-160584, divulgada em 27/12/2026: nome de servidor MCP com metacaractere de shell vira comando no hook de health-check do ECC anterior a 2.2.2 (nota do painel).",
+  "atualizado_em": "2026-12-31",
+  "valido_ate": "2027-01-30",
+  "recorte": "Fatos da nota do painel e da analise de mercado de 27/12/2026. O que a fonte nao publica e null ou nao publicado, nunca zero inventado.",
+  "linha_panel": 3979
+}

@@ -1,0 +1,4 @@
+# Nome que executa
+
+Verificador desktop local de nomes de servidor MCP: aponta metacaractere de shell, sugere nome seguro e explica o risco antes do health-check rodar.
+Fonte e recorte em data/fonte.json. Licença MIT.

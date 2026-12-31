@@ -1,0 +1,9 @@
+{
+  "name": "Nome que executa",
+  "short_name": "Nome que executa",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#7ac74f",
+  "lang": "pt-BR"
+}

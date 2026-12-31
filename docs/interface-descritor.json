@@ -1,0 +1,11 @@
+{
+  "projeto": "nome-que-executa",
+  "layout": "terminal",
+  "paleta": [
+    "#101820",
+    "#7ac74f",
+    "#e0a458"
+  ],
+  "tipografia": "'Consolas', monospace",
+  "tipo_modelo": "referencia do tipo"
+}
