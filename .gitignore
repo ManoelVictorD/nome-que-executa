@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+reports/
+.stryker-tmp/
+.mypy_cache/
+tests/visual/actual-*.png
+sbom.cdx.json
+report_*.json
+zap_*.json

@@ -13,7 +13,9 @@ CVE-2026-160584, divulgada em 27/12/2026: nome de servidor MCP com metacaractere
 Abra a demonstração em https://manoelvictord.github.io/nome-que-executa/ ou rode localmente:
 
 ```bash
+npm ci --ignore-scripts
 npm test
+npm run typecheck
 npm run build
 ```
 
@@ -25,7 +27,7 @@ Fatos, fonte e data em `data/fonte.json`, atualizado em 31/12/2026 e válido at�
 
 ## Segurança
 
-Veja `SECURITY.md` e `THREAT-MODEL.md`. Canário de detecção A49 plantado neste repositório: https://canarytokens.com/tags/about/static/vxooowbb4o12v5vsuu3jw9abs/index.html (não acesse; é tripwire de detecção de cópia indevida).
+Veja `SECURITY.md`, `THREAT-MODEL.md`, a matriz de testes em `docs/MATRIZ-TESTES.md` e a operação em `docs/RUNBOOK.md`. Contato de segurança publicado em `.well-known/security.txt`. Canário de detecção A49 plantado neste repositório: https://canarytokens.com/tags/about/static/vxooowbb4o12v5vsuu3jw9abs/index.html (não acesse; é tripwire de detecção de cópia indevida).
 
 ## Licença
 

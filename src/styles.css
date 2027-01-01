@@ -14,5 +14,25 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:.5rem;border-bottom:1px solid rgba(127,127,127,.35)}
 .barras{display:flex;align-items:end;gap:.5rem;height:140px;margin-top:1rem} .barra{flex:1;background:var(--accent2);min-height:4px;border-radius:6px 6px 0 0;position:relative} .barra span{position:absolute;top:-1.5rem;left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:700}
 footer{padding:1.2rem;text-align:center;opacity:.85} .oculto{display:none}
-@média (max-width:640px){main{padding:.8rem} .hero h1{font-size:2rem}}
-@média (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:640px){main{padding:.8rem} .hero h1{font-size:2rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Estados da interface: carregando com altura reservada, vazio e erro. */
+.estado-carregando{min-height:220px}
+.skeleton{height:22px;margin:.7rem 0;border-radius:6px;background:linear-gradient(90deg,rgba(127,127,127,.25),rgba(127,127,127,.45),rgba(127,127,127,.25));background-size:200% 100%;animation:skeleton-pulso 1.2s ease-in-out infinite}
+@keyframes skeleton-pulso{from{background-position:200% 0}to{background-position:-200% 0}}
+.estado-vazio{border-style:dashed}
+.estado-erro{border-left:10px solid #b3261e}
+button:disabled{opacity:.55;cursor:wait}
+/* Cores forcadas do sistema: foco, estado e borda nunca so pela cor. */
+@media (forced-colors: active){
+  body{background:Canvas;color:CanvasText}
+  .card,button.sec,input,select{border:2px solid ButtonText;background:Canvas;color:CanvasText}
+  button{background:ButtonFace;color:ButtonText;border:2px solid ButtonText}
+  a{color:LinkText}
+  :focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .selo{background:Highlight;color:HighlightText}
+  .nível-ok,.nível-atenção,.nível-risco,.estado-erro{border-left:10px solid CanvasText}
+  .barra{background:Highlight}
+  .skeleton{background:Canvas;border:1px solid CanvasText;animation:none}
+}

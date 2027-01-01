@@ -6,10 +6,10 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.24.0"
   },
   "scripts": {
-    "test": "node --test tests/core.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/antecipatorios.test.mjs tests/electron-permissoes.test.mjs",
     "lint": "node scripts/lint.mjs",
     "check:frescor": "node scripts/check-frescor.mjs",
     "fuzz": "node scripts/fuzz.mjs",
@@ -17,6 +17,20 @@
     "links": "node scripts/verificar-links.mjs",
     "design-lint": "node scripts/design-lint.mjs",
     "build": "node scripts/build.mjs",
-    "mutation": "node scripts/mutation-check.mjs"
+    "mutation": "node scripts/mutation-check.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 --test tests/core.test.mjs tests/antecipatorios.test.mjs tests/electron-permissoes.test.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "contrato-dados": "node scripts/contrato-dados.mjs",
+    "console-check": "node scripts/console-check.mjs",
+    "qa-visual": "node scripts/qa-visual.mjs",
+    "check-links": "python3 scripts/check-links.py --retries 6"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "axe-core": "4.14.1",
+    "electron": "45.7.0",
+    "playwright-core": "1.66.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
   }
 }

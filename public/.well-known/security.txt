@@ -1,0 +1,4 @@
+Contact: https://github.com/ManoelVictorD/nome-que-executa/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://manoelvictord.github.io/nome-que-executa/.well-known/security.txt

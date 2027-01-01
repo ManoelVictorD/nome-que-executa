@@ -1,1 +1,16 @@
+# CODEOWNERS: nome-que-executa (baseline A70).
+# Configuracao de agente/IDE e codigo executavel: pastas de agente
+# tem dono explicito para qualquer mudanca passar por revisao.
 * @ManoelVictorD
+/.github/workflows/ @ManoelVictorD
+/.github/CODEOWNERS @ManoelVictorD
+/.github/dependabot.yml @ManoelVictorD
+/.claude/ @ManoelVictorD
+/.gemini/ @ManoelVictorD
+/.cursor/ @ManoelVictorD
+/.vscode/ @ManoelVictorD
+/src/ @ManoelVictorD
+/electron/ @ManoelVictorD
+/scripts/ @ManoelVictorD
+/SECURITY.md @ManoelVictorD
+/THREAT-MODEL.md @ManoelVictorD

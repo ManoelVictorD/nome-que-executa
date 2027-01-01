@@ -8,17 +8,104 @@ jobs:
   qualidade:
     name: qualidade
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Cobertura com threshold (ratchet medido: 100% linhas, branches e funcoes)
+        run: npm run test:coverage
+      - name: Typecheck (tsc checkJs)
+        run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:frescor
+      - name: Contrato de dados de data/fonte.json
+        run: npm run contrato-dados
+      - run: npm run fuzz
+      - run: npm run perf-budget
+      - run: npm run links
+      - run: npm run design-lint
+      - name: Build e security.txt na saida publicada
+        run: |
+          npm run build
+          test -f dist/.well-known/security.txt
+          grep -q '^Contact:' dist/.well-known/security.txt
+  dep-audit:
+    name: Auditoria de dependencias (npm audit)
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: {node-version: 24.24.0}
-      - run: npm test
-      - run: npm run lint
-      - run: npm run check:frescor
-      - run: npm run fuzz
-      - run: npm run perf-budget
-      - run: npm run links
-      - run: npm run design-lint
-      - run: python3 -m compileall -q scripts src 2>/dev/null || true
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Gerar SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - name: Publicar SBOM como artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 90
+  console-check:
+    name: Console silencioso
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Confirmar Chrome pre-instalado no runner
+        run: command -v google-chrome || command -v chromium || { echo "Chrome nao encontrado"; exit 1; }
+      - run: npm run build
+      - name: Servir o build
+        run: |
+          nohup python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null --max-time 2 http://127.0.0.1:4173/; then echo "preview no ar"; exit 0; fi
+            sleep 1
+          done
+          echo "preview nao subiu"; cat /tmp/preview.log; exit 1
+      - name: Console silencioso (console-check)
+        env: {CHROMIUM_EXECUTABLE: /usr/bin/google-chrome}
+        run: node scripts/console-check.mjs http://127.0.0.1:4173/
+  qa-visual:
+    name: QA visual (axe, 3 viewports, regressao visual)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: {node-version: 24.24.0, cache: npm}
+      - run: npm ci --ignore-scripts
+      - name: Confirmar Chrome pre-instalado no runner
+        run: command -v google-chrome || command -v chromium || { echo "Chrome nao encontrado"; exit 1; }
+      - run: npm run build
+      - name: Axe, estados e visual-regression nos 3 viewports
+        env: {CHROMIUM_EXECUTABLE: /usr/bin/google-chrome}
+        run: npm run qa-visual
+      - name: Publicar screenshots reais em caso de diff visual
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-actual
+          path: tests/visual/actual-*.png
+          retention-days: 7

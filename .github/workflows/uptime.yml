@@ -1,0 +1,48 @@
+# Monitoramento de uptime (health-check) da demonstracao publicada:
+# sem servico externo, so GET publico agendado. Falha abre uma issue
+# de alerta, sem duplicar se ja houver uma aberta com o mesmo titulo.
+name: Monitoramento (uptime)
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  issues: write
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Site publicado responde 200
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://manoelvictord.github.io/nome-que-executa/)
+          echo "Pages: HTTP $code"
+          test "$code" = "200"
+      - name: HTML traz o verificador e a CSP via meta
+        run: |
+          html=$(curl -s --max-time 15 https://manoelvictord.github.io/nome-que-executa/)
+          echo "$html" | grep -q 'Nome que executa' || { echo "titulo ausente"; exit 1; }
+          echo "$html" | grep -q 'Content-Security-Policy' || { echo "CSP via meta ausente"; exit 1; }
+          echo "$html" | grep -q 'src/app.js' || { echo "app nao referenciado"; exit 1; }
+          echo "HTML OK"
+      - name: security.txt publicado responde 200
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://manoelvictord.github.io/nome-que-executa/.well-known/security.txt)
+          echo "security.txt: HTTP $code"
+          test "$code" = "200"
+      - name: Abrir issue de alerta se nao houver uma aberta
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          titulo="Monitoramento: Nome que executa fora do ar"
+          abertas=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "$titulo in:title state:open" --json number --jq 'length')
+          if [ "$abertas" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$titulo" --body "O health-check horario falhou. Ver o run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Checar GitHub Pages e o workflow Deploy Pages."
+          else
+            echo "Ja existe issue aberta de alerta: sem duplicar."
+          fi
