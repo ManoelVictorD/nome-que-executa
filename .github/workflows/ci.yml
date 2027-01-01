@@ -16,7 +16,7 @@ jobs:
         with: {node-version: 24.24.0, cache: npm}
       - run: npm ci --ignore-scripts
       - run: npm test
-      - name: Cobertura com threshold (ratchet medido: 100% linhas, branches e funcoes)
+      - name: "Cobertura com threshold (ratchet medido: 100% linhas, branches e funcoes)"
         run: npm run test:coverage
       - name: Typecheck (tsc checkJs)
         run: npm run typecheck
