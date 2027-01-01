@@ -36,7 +36,7 @@ function acharChromium() {
 
 const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript",
   ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml",
-  ".webmanifest": "application/manifest+json" };
+  ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml" };
 const server = createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
   const rel = normalize(urlPath === "/" ? "index.html" : urlPath.slice(1));
@@ -125,7 +125,7 @@ try {
     await page.getByRole("button", { name: "Analisar agora" }).click();
     const carregando = await page.locator("#resultado").getAttribute("data-estado");
     if (carregando !== "carregando") falhas.push(vp.nome + ": estado carregando nao apareceu, veio " + carregando);
-    await page.getByText("Nome executa comando").waitFor({ timeout: 10000 });
+    await page.locator("#resultado h2", { hasText: "Nome executa comando" }).waitFor({ timeout: 10000 });
     await page.locator("#f-nome").fill("");
     await page.getByRole("button", { name: "Analisar agora" }).click();
     await page.getByText("Não foi possível analisar").waitFor({ timeout: 10000 });

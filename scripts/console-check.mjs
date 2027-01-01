@@ -54,7 +54,7 @@ try {
   await page.getByRole("heading", { name: "Nome que executa" }).waitFor();
   // Fluxo completo: nome perigoso padrao, analisar, veredito de risco.
   await page.getByRole("button", { name: "Analisar agora" }).click();
-  await page.getByText("Nome executa comando").waitFor({ timeout: 10000 });
+  await page.locator("#resultado h2", { hasText: "Nome executa comando" }).waitFor({ timeout: 10000 });
   // Estado de erro: nome vazio, recuperacao com foco no campo.
   await page.locator("#f-nome").fill("");
   await page.getByRole("button", { name: "Analisar agora" }).click();
