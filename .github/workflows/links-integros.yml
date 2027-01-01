@@ -30,3 +30,5 @@ jobs:
         run: python3 scripts/check-links.py --self-test
       - name: Conferir links internos, ancoras, imagens e externos
         run: python3 scripts/check-links.py --retries 6
+      - name: Injecao de falha de rede (latencia, corte e timeout)
+        run: python3 scripts/falha-rede-check.py
